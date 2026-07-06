@@ -79,6 +79,87 @@ public sealed class RedirectMetadataTests
     }
 
     [Fact]
+    public async Task SendAsync_FollowRedirects_Rewrites303PutToGet()
+    {
+        using var server = new LoopbackRedirectServer();
+        using var handler = new CurlHandler(new CurlHandlerOptions { FollowRedirects = true });
+        using var client = new HttpClient(handler);
+        using var content = new StringContent("payload", Encoding.UTF8, "text/plain");
+        using var request = new HttpRequestMessage(HttpMethod.Put, server.StartUri) { Content = content };
+
+        var serverTask = server.AcceptRedirectThenFinalRequestsAsync(
+            "HTTP/1.1 303 See Other\r\nLocation: /final\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+        var (_, finalRequest) = await serverTask;
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.StartsWith("GET /final HTTP/1.1", finalRequest, StringComparison.Ordinal);
+        Assert.DoesNotContain("payload", finalRequest, StringComparison.Ordinal);
+        Assert.DoesNotContain("Content-Length:", finalRequest, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task SendAsync_FollowRedirects_Rewrites301PostToGet()
+    {
+        using var server = new LoopbackRedirectServer();
+        using var handler = new CurlHandler(new CurlHandlerOptions { FollowRedirects = true });
+        using var client = new HttpClient(handler);
+        using var content = new StringContent("payload", Encoding.UTF8, "text/plain");
+
+        var serverTask = server.AcceptRedirectThenFinalRequestsAsync(
+            "HTTP/1.1 301 Moved Permanently\r\nLocation: /final\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        using var response = await client.PostAsync(server.StartUri, content, TestContext.Current.CancellationToken);
+        var (_, finalRequest) = await serverTask;
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.StartsWith("GET /final HTTP/1.1", finalRequest, StringComparison.Ordinal);
+        Assert.DoesNotContain("payload", finalRequest, StringComparison.Ordinal);
+        Assert.DoesNotContain("Content-Length:", finalRequest, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task SendAsync_FollowRedirects_Preserves308PostMethodAndBody()
+    {
+        using var server = new LoopbackRedirectServer();
+        using var handler = new CurlHandler(new CurlHandlerOptions { FollowRedirects = true });
+        using var client = new HttpClient(handler);
+        using var content = new StringContent("payload", Encoding.UTF8, "text/plain");
+
+        var serverTask = server.AcceptRedirectThenFinalRequestsAsync(
+            "HTTP/1.1 308 Permanent Redirect\r\nLocation: /final\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        using var response = await client.PostAsync(server.StartUri, content, TestContext.Current.CancellationToken);
+        var (_, finalRequest) = await serverTask;
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.StartsWith("POST /final HTTP/1.1", finalRequest, StringComparison.Ordinal);
+        Assert.Contains("payload", finalRequest, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SendAsync_FollowRedirects_KeepsAuthorizationAndCookieOnSameOriginRedirect()
+    {
+        using var server = new LoopbackRedirectServer();
+        using var handler = new CurlHandler(new CurlHandlerOptions { FollowRedirects = true });
+        using var client = new HttpClient(handler);
+        using var request = new HttpRequestMessage(HttpMethod.Get, server.StartUri);
+        request.Headers.Authorization = new("Bearer", "token-value");
+        request.Headers.Add("Cookie", "session=value");
+
+        var serverTask = server.AcceptRedirectThenFinalRequestsAsync(
+            "HTTP/1.1 302 Found\r\nLocation: /final\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+        var (_, finalRequest) = await serverTask;
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Authorization:", finalRequest, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Cookie:", finalRequest, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task SendAsync_FollowRedirects_StripsSensitiveHeadersAcrossOrigins()
     {
         using var redirectServer = new LoopbackRedirectServer();

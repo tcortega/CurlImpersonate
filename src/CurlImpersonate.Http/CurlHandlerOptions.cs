@@ -1,5 +1,6 @@
 using CurlImpersonate.Enums;
 using System.Net;
+using System.Runtime.CompilerServices;
 
 namespace CurlImpersonate.Http;
 
@@ -166,7 +167,15 @@ public sealed class CurlHandlerOptions
     /// </summary>
     public CookieContainer CookieContainer { get; set; } = new();
 
-    internal object CookieLock { get; } = new();
+    private static readonly ConditionalWeakTable<CookieContainer, object> CookieLocks = new();
+    private readonly object _nullContainerCookieLock = new();
+
+    // One lock per CookieContainer instance, so handlers that share a container
+    // serialize their reads and writes on the same monitor.
+    internal object CookieLock =>
+        CookieContainer is { } container
+            ? CookieLocks.GetOrCreateValue(container)
+            : _nullContainerCookieLock;
 
     /// <summary>
     /// Web proxy used for requests, mirroring <c>HttpClientHandler.Proxy</c>.
