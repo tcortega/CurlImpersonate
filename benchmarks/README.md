@@ -23,8 +23,9 @@ After a focused or full benchmark run, validate the generated CSV output:
 python3 tools/validate_benchmark_results.py
 ```
 
-CI runs the focused `Curl_Get100Bytes` gate on scheduled and manual workflow
-runs, then uploads the full BenchmarkDotNet artifact directory.
+CI runs the focused `Curl_Get100Bytes`, `Curl_Get1MB`, and `Curl_Post1MB`
+gate on scheduled, manual, and tag workflow runs, then uploads the full
+BenchmarkDotNet artifact directory.
 
 To pin a release baseline for future regression checks:
 
@@ -40,9 +41,17 @@ python3 tools/validate_benchmark_results.py \
   --baseline benchmarks/baselines/<version>.json
 ```
 
+No baseline JSON is committed to the repository: mean latency on shared CI
+runners varies from run to run, which would make a percentage-based mean
+gate flaky by construction. The gate committed to CI is allocation-based
+instead, since allocation counts are stable across runs. The `--baseline`
+flow above remains available for local before/after comparisons on one
+machine.
+
 Release acceptance gates:
 
-- Small GET allocation budget: `GetRequestBenchmarks.Curl_Get100Bytes` must not exceed 256 KiB allocated/op or regress more than 15% from the last released baseline, whichever is lower.
+- Small GET allocation budget: `GetRequestBenchmarks.Curl_Get100Bytes` must not exceed 32 KiB allocated/op.
+- Large-body allocation budgets: `GetRequestBenchmarks.Curl_Get1MB` and `PostRequestBenchmarks.Curl_Post1MB` must not exceed the absolute allocation limits in `tools/validate_benchmark_results.py`. All budgets above are enforced by that script on scheduled, manual, and tag CI runs.
 - Large response behavior: `GetRequestBenchmarks.Curl_Get1MB` must not cause retained pooled response buffers above `ResponseBuffer.DefaultMaxRetainedCapacity`; this is also covered by `ResponseBufferTests`.
 - Concurrent throughput: `ConcurrencyBenchmarks.Curl_ConcurrentGets` should scale through 100 concurrent requests without unbounded thread growth or handle creation.
 - Handler lifecycle: default handlers use the shared event loop; `HandlerLifecycleBenchmarks.SharedEventLoop_CreateDisposeHandlers` must show materially lower thread overhead than owned event loops for 10+ handlers.

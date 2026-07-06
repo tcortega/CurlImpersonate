@@ -233,6 +233,31 @@ public sealed class MethodBodyTests
     }
 
     [Fact]
+    public async Task SendAsync_CustomHeaderOnFirstRequest_NotResentOnPooledReuse()
+    {
+        using var server = new LoopbackHttpServer();
+        using var handler = new CurlHandler(new CurlHandlerOptions { MaxPoolSize = 1 });
+        using var client = new HttpClient(handler);
+
+        var firstTask = server.AcceptAndRespondAsync();
+        using var firstRequest = new HttpRequestMessage(HttpMethod.Get, server.BaseUri);
+        firstRequest.Headers.Add("X-Bleed-Check", "first-only");
+        using (await client.SendAsync(firstRequest, TestContext.Current.CancellationToken))
+        {
+        }
+        var firstCaptured = await firstTask;
+
+        var secondTask = server.AcceptAndRespondAsync();
+        using (await client.GetAsync(server.BaseUri, TestContext.Current.CancellationToken))
+        {
+        }
+        var secondCaptured = await secondTask;
+
+        Assert.Contains("X-Bleed-Check:", firstCaptured.Headers, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("X-Bleed-Check:", secondCaptured.Headers, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task SendAsync_HeadWithContent_ThrowsNotSupportedException()
     {
         using var handler = new CurlHandler();
