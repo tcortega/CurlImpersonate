@@ -43,6 +43,39 @@ public sealed class CurlHandlerOptionsSnapshotTests
         Assert.Equal("user", snapshot.ProxyCredentials?.UserName);
     }
 
+    [Fact]
+    public void CookieLock_SharedContainer_IsSameAcrossOptionsAndSnapshots()
+    {
+        var sharedContainer = new CookieContainer();
+        var a = new CurlHandlerOptions { CookieContainer = sharedContainer };
+        var b = new CurlHandlerOptions { CookieContainer = sharedContainer };
+
+        Assert.Same(a.CookieLock, b.CookieLock);
+        Assert.Same(a.CookieLock, a.Snapshot().CookieLock);
+        Assert.Same(b.CookieLock, b.Snapshot().CookieLock);
+    }
+
+    [Fact]
+    public void CookieLock_DifferentContainers_AreDifferentLocks()
+    {
+        var a = new CurlHandlerOptions();
+        var b = new CurlHandlerOptions();
+
+        Assert.NotSame(a.CookieLock, b.CookieLock);
+    }
+
+    [Fact]
+    public void CookieLock_NullContainer_StillReturnsALock()
+    {
+        var options = new CurlHandlerOptions { CookieContainer = null! };
+
+        var first = options.CookieLock;
+        var second = options.CookieLock;
+
+        Assert.NotNull(first);
+        Assert.Same(first, second);
+    }
+
     private static CurlHandlerOptions GetOptions(CurlHandler handler)
     {
         var field = typeof(CurlHandler).GetField(

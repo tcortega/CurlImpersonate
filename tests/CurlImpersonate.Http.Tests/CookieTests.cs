@@ -91,6 +91,40 @@ public sealed class CookieTests
         Assert.DoesNotContain("Cookie:", secondRequestText, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public async Task SendAsync_SharedCookieContainer_CookieSetViaHandlerAIsSentByHandlerB()
+    {
+        using var server = new LoopbackHttpServer();
+        var sharedContainer = new CookieContainer();
+
+        var optionsA = new CurlHandlerOptions { CookieContainer = sharedContainer };
+        using var handlerA = new CurlHandler(optionsA);
+        using var clientA = new HttpClient(handlerA);
+
+        var firstRequest = server.AcceptAndRespondAsync(
+            "HTTP/1.1 200 OK\r\nSet-Cookie: session=shared; Path=/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+
+        using (await clientA.GetAsync(server.BaseUri, TestContext.Current.CancellationToken))
+        {
+        }
+
+        await firstRequest;
+
+        var optionsB = new CurlHandlerOptions { CookieContainer = sharedContainer };
+        using var handlerB = new CurlHandler(optionsB);
+        using var clientB = new HttpClient(handlerB);
+
+        var secondRequest = server.AcceptAndRespondAsync(
+            "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+
+        using (await clientB.GetAsync(server.BaseUri, TestContext.Current.CancellationToken))
+        {
+        }
+
+        var requestText = await secondRequest;
+        Assert.Contains("Cookie: session=shared", requestText, StringComparison.OrdinalIgnoreCase);
+    }
+
     private sealed class LoopbackHttpServer : IDisposable
     {
         private readonly TcpListener _listener;
