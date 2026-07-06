@@ -18,7 +18,7 @@ public static class CurlGlobal
     /// Initialize the curl library globally.
     /// </summary>
     /// <param name="flags">Initialization flags (default: CURL_GLOBAL_ALL).</param>
-    /// <exception cref="CurlException">Thrown if initialization fails.</exception>
+    /// <exception cref="CurlNativeException">Thrown if initialization fails.</exception>
     public static void Initialize(long flags = NativeMethods.CurlGlobalAll)
     {
         lock (Lock)
@@ -107,7 +107,7 @@ public static class CurlGlobal
 
         var result = NativeMethods.GlobalInit(flags);
         if (result != CurlCode.Ok)
-            throw new CurlException(result, "Failed to initialize curl library");
+            throw new CurlNativeException(result, "Failed to initialize curl library");
 
         _initialized = true;
     }
