@@ -29,6 +29,7 @@ dotnet test CurlImpersonate.slnx
 python3 native/scripts/build_shim.py
 dotnet pack src/CurlImpersonate/CurlImpersonate.csproj -c Release -o artifacts/package
 dotnet pack src/CurlImpersonate.Http/CurlImpersonate.Http.csproj -c Release -o artifacts/package
+dotnet pack src/CurlImpersonate.Http.DependencyInjection/CurlImpersonate.Http.DependencyInjection.csproj -c Release -o artifacts/package
 python3 tools/package_smoke_test.py \
   --package-dir artifacts/package \
   --publish-aot-rid <current-rid>

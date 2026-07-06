@@ -157,7 +157,7 @@ jobs:
           dotnet run -c Release
           --project benchmarks/CurlImpersonate.Http.Benchmarks
           --
-          --filter "*Get100Bytes"
+          --filter "*Get100Bytes*" "*Get1MB*" "*Post1MB*"
           --artifacts artifacts/benchmarks
 
       - name: Validate benchmark budgets

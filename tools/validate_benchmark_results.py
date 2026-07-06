@@ -12,6 +12,14 @@ SMALL_GET_METHOD = "Curl_Get100Bytes"
 SMALL_GET_ALLOCATED_LIMIT_BYTES = 32 * 1024
 MAX_BASELINE_REGRESSION = 1.15
 
+# Absolute allocation budgets, enforced when the method appears in the
+# results. Values are measured numbers times 1.5, rounded up to a clean
+# figure; the measurement is recorded in the commit that set them.
+LARGE_BODY_ALLOCATED_LIMITS = {
+    "Curl_Get1MB": 3200 * 1024,
+    "Curl_Post1MB": 4800 * 1024,
+}
+
 # Parity versus the SocketsHttpHandler-backed baseline, when present in the
 # same results. Curl allocates a stable ~11.3 KB per small GET while the
 # native baseline varies by runner (observed 2.8 KB to 3.8 KB), so the
@@ -166,6 +174,14 @@ def validate(
                 errors.append(
                     f"{key} allocated {allocated:.0f} bytes; "
                     f"limit is {SMALL_GET_ALLOCATED_LIMIT_BYTES} bytes."
+                )
+
+        large_body_limit = LARGE_BODY_ALLOCATED_LIMITS.get(method)
+        if large_body_limit is not None and allocated is not None:
+            if allocated > large_body_limit:
+                errors.append(
+                    f"{key} allocated {allocated:.0f} bytes; "
+                    f"limit is {large_body_limit} bytes."
                 )
 
         baseline_metrics = baseline.get(key)
