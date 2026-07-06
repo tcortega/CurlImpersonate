@@ -182,6 +182,58 @@ public sealed class ResponseStreamingTests
         Assert.Equal("payload-A", bodyA);
     }
 
+    [Fact]
+    public async Task SendAsync_StreamResponseBodies_CancelReadToken_ThrowsAndHandlerRemainsUsable()
+    {
+        using var server = new StreamingServer();
+        var bodyRelease = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var handler = new CurlHandler(new CurlHandlerOptions
+        {
+            FollowRedirects = false,
+            StreamResponseBodies = true
+        });
+        using var client = new HttpClient(handler);
+
+        var serverTask = server.AcceptAndStreamAsync("stream-body", bodyRelease.Task);
+        using var request = new HttpRequestMessage(HttpMethod.Get, server.BaseUri);
+        var responseTask = client.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            TestContext.Current.CancellationToken);
+
+        await server.HeadersSent.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        var response = await responseTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        var stream = await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken);
+        using var cts = new CancellationTokenSource();
+        var buffer = new byte[16];
+        var readTask = stream.ReadAsync(buffer, cts.Token).AsTask();
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => readTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
+
+        response.Dispose();
+        bodyRelease.SetResult();
+        await serverTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        var secondBodyRelease = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var secondServerTask = server.AcceptAndStreamAsync("second-body", secondBodyRelease.Task);
+        using var secondRequest = new HttpRequestMessage(HttpMethod.Get, server.BaseUri);
+        using var secondResponse = await client.SendAsync(
+                secondRequest,
+                HttpCompletionOption.ResponseHeadersRead,
+                TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        secondBodyRelease.SetResult();
+        var secondBody = await secondResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        await secondServerTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        Assert.Equal("second-body", secondBody);
+    }
+
     private sealed class StreamingServer : IDisposable
     {
         private readonly TcpListener _listener;
@@ -210,7 +262,10 @@ public sealed class ResponseStreamingTests
                 $"HTTP/1.1 200 OK\r\nContent-Length: {bodyBytes.Length}\r\nConnection: close\r\n\r\n");
             await stream.WriteAsync(headers, TestContext.Current.CancellationToken);
             await stream.FlushAsync(TestContext.Current.CancellationToken);
-            HeadersSent.SetResult();
+            // TrySetResult (not SetResult): a test may accept a second connection
+            // on this server to prove reuse after a cancelled read, and HeadersSent
+            // is already completed by the first connection at that point.
+            HeadersSent.TrySetResult();
 
             try
             {
