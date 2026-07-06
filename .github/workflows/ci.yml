@@ -163,7 +163,7 @@ jobs:
       - name: Validate benchmark budgets
         run: python3 tools/validate_benchmark_results.py --results-dir artifacts/benchmarks/results
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
           name: benchmark-results
@@ -209,7 +209,7 @@ jobs:
           python3 tools/inspect_native_dependencies.py --rid "${{ matrix.rid }}" --max-glibc 2.17
           python3 tools/inspect_native_exports.py --rid "${{ matrix.rid }}"
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: native-${{ matrix.rid }}
           path: runtimes/${{ matrix.rid }}/native/
@@ -271,7 +271,7 @@ jobs:
           python tools/inspect_native_dependencies.py --rid "${{ matrix.rid }}" --dumpbin "$dumpbinPath"
           python tools/inspect_native_exports.py --rid "${{ matrix.rid }}" --dumpbin "$dumpbinPath"
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: native-${{ matrix.rid }}
           path: runtimes/${{ matrix.rid }}/native/
@@ -315,7 +315,7 @@ jobs:
             ${{ matrix.image }} \
             sh -lc "apk add --no-cache python3 binutils && ldd runtimes/${{ matrix.rid }}/native/libcurl_shim.so && python3 tools/inspect_native_dependencies.py --rid ${{ matrix.rid }} && python3 tools/inspect_native_exports.py --rid ${{ matrix.rid }}"
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: native-${{ matrix.rid }}
           path: runtimes/${{ matrix.rid }}/native/
@@ -411,7 +411,7 @@ jobs:
         shell: bash
         run: python3 tools/validate_release_readiness.py --package-dir nupkgs
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: nuget-packages
           path: |
