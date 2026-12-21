@@ -97,6 +97,7 @@ internal static class NativeLibraryResolver
             RuntimeInformation.OSArchitecture,
             OperatingSystem.IsWindows(),
             OperatingSystem.IsMacOS(),
+            OperatingSystem.IsLinux(),
             RuntimeInformation.RuntimeIdentifier,
             IsMuslLinux());
     }
@@ -105,6 +106,7 @@ internal static class NativeLibraryResolver
         Architecture architecture,
         bool isWindows,
         bool isMacOS,
+        bool isLinux,
         string runtimeIdentifier,
         bool isMuslLinux)
     {
@@ -122,7 +124,9 @@ internal static class NativeLibraryResolver
         if (isMacOS)
             return $"osx-{arch}";
 
-        if (!runtimeIdentifier.StartsWith("linux", StringComparison.Ordinal))
+        // Ask the OS rather than the runtime identifier: distro-built .NET reports
+        // RIDs such as "ubuntu.24.04-arm64" that do not start with "linux".
+        if (!isLinux)
         {
             throw new PlatformNotSupportedException(
                 $"CurlImpersonate native assets support Windows, macOS, and Linux; current runtime identifier is '{runtimeIdentifier}'.");
