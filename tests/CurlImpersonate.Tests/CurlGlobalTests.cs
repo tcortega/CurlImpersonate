@@ -150,16 +150,20 @@ public class CurlGlobalTests
     }
 
     [Theory]
-    [InlineData(Architecture.X64, false, false, "linux-x64", false, "linux-x64")]
-    [InlineData(Architecture.Arm64, false, false, "linux-arm64", false, "linux-arm64")]
-    [InlineData(Architecture.X64, false, false, "linux-musl-x64", false, "linux-musl-x64")]
-    [InlineData(Architecture.Arm64, false, false, "linux-arm64", true, "linux-musl-arm64")]
-    [InlineData(Architecture.X64, true, false, "win-x64", false, "win-x64")]
-    [InlineData(Architecture.Arm64, false, true, "osx-arm64", false, "osx-arm64")]
+    [InlineData(Architecture.X64, false, false, true, "linux-x64", false, "linux-x64")]
+    [InlineData(Architecture.Arm64, false, false, true, "linux-arm64", false, "linux-arm64")]
+    [InlineData(Architecture.X64, false, false, true, "linux-musl-x64", false, "linux-musl-x64")]
+    [InlineData(Architecture.Arm64, false, false, true, "linux-arm64", true, "linux-musl-arm64")]
+    [InlineData(Architecture.X64, true, false, false, "win-x64", false, "win-x64")]
+    [InlineData(Architecture.Arm64, false, true, false, "osx-arm64", false, "osx-arm64")]
+    // Distro-built .NET reports distro RIDs (issue #9).
+    [InlineData(Architecture.Arm64, false, false, true, "ubuntu.24.04-arm64", false, "linux-arm64")]
+    [InlineData(Architecture.X64, false, false, true, "alpine.3.20-x64", true, "linux-musl-x64")]
     public void NativeRuntimeIdentifier_ShouldMapSupportedRuntimeIdentifiers(
         Architecture architecture,
         bool isWindows,
         bool isMacOS,
+        bool isLinux,
         string runtimeIdentifier,
         bool isMuslLinux,
         string expected)
@@ -168,6 +172,7 @@ public class CurlGlobalTests
             architecture,
             isWindows,
             isMacOS,
+            isLinux,
             runtimeIdentifier,
             isMuslLinux);
 
@@ -184,6 +189,7 @@ public class CurlGlobalTests
                 architecture,
                 isWindows: false,
                 isMacOS: false,
+                isLinux: true,
                 runtimeIdentifier: "linux-x64",
                 isMuslLinux: false));
     }
@@ -196,6 +202,7 @@ public class CurlGlobalTests
                 Architecture.X64,
                 isWindows: false,
                 isMacOS: false,
+                isLinux: false,
                 runtimeIdentifier: "freebsd-x64",
                 isMuslLinux: false));
     }
