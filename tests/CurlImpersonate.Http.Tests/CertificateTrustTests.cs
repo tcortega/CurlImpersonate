@@ -120,14 +120,25 @@ public sealed class CertificateTrustTests
                 return false;
             }
 
-            await ReadRequestHeadersAsync(sslStream);
+            // curl >= 8.23 checks the certificate after the TLS handshake, so a rejected
+            // certificate shows up here as a closed connection with no request.
+            try
+            {
+                if (!await ReadRequestHeadersAsync(sslStream))
+                    return false;
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+
             var responseBytes = Encoding.ASCII.GetBytes(
                 "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
             await sslStream.WriteAsync(responseBytes, TestContext.Current.CancellationToken);
             return true;
         }
 
-        private static async Task ReadRequestHeadersAsync(Stream stream)
+        private static async Task<bool> ReadRequestHeadersAsync(Stream stream)
         {
             var buffer = new byte[4096];
             var received = new StringBuilder();
@@ -136,11 +147,11 @@ public sealed class CertificateTrustTests
             {
                 var read = await stream.ReadAsync(buffer, TestContext.Current.CancellationToken);
                 if (read == 0)
-                    return;
+                    return false;
 
                 received.Append(Encoding.ASCII.GetString(buffer, 0, read));
                 if (received.ToString().Contains("\r\n\r\n", StringComparison.Ordinal))
-                    return;
+                    return true;
             }
         }
 
