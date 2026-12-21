@@ -186,7 +186,7 @@ internal sealed unsafe class CurlEasyWrapper : IDisposable
         _requestBodyHandle = GCHandle.Alloc(_requestBody, GCHandleType.Pinned);
 
         SetPointerOption(CurlOption.PostFields, _requestBodyHandle.AddrOfPinnedObject());
-        // PostFieldSizeLarge is an OFF_T option - shim expects pointer to value
+        // PostFieldSizeLarge is an OFF_T option: SetLongOption passes it by value to shim_easy_setopt_off_t
         SetLongOption(CurlOption.PostFieldSizeLarge, body.Length);
     }
 
@@ -267,7 +267,8 @@ internal sealed unsafe class CurlEasyWrapper : IDisposable
 
     /// <summary>
     /// Sets a numeric (long) option on the curl handle.
-    /// The shim expects a pointer to the value for numeric options.
+    /// The value is passed to the shim by value: OFF_T options go through shim_easy_setopt_off_t,
+    /// all others through shim_easy_setopt_long, whose C long is 32-bit on Windows.
     /// </summary>
     public void SetLongOption(CurlOption option, long value)
     {
