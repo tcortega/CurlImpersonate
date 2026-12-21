@@ -10,7 +10,7 @@
         <PackageId>CurlImpersonate.Http.DependencyInjection</PackageId>
         <Title>CurlImpersonate.Http.DependencyInjection</Title>
         <Description>IHttpClientFactory and dependency injection integration for the CurlImpersonate.Http curl-impersonate HttpMessageHandler.</Description>
-        <PackageReleaseNotes>Targets CurlImpersonate native assets built from lexiforest/curl-impersonate v1.5.6.</PackageReleaseNotes>
+        <PackageReleaseNotes>Targets CurlImpersonate native assets built from lexiforest/curl-impersonate v2.4.2.</PackageReleaseNotes>
 
         <IsAotCompatible>true</IsAotCompatible>
         <EnableTrimAnalyzer>true</EnableTrimAnalyzer>

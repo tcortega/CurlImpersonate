@@ -10,9 +10,21 @@ public sealed class BrowserProfileTests
     [InlineData(BrowserProfile.Chrome146, "chrome146")]
     [InlineData(BrowserProfile.Firefox147, "firefox147")]
     [InlineData(BrowserProfile.Safari260Ios, "safari260_ios")]
+    [InlineData(BrowserProfile.Chrome151Macos, "chrome151_macos")]
+    [InlineData(BrowserProfile.Chrome154, "chrome154")]
+    [InlineData(BrowserProfile.Firefox160, "firefox160")]
+    [InlineData(BrowserProfile.Safari270Ios, "safari270_ios")]
     public void ToTargetString_MapsCurrentProfiles(BrowserProfile profile, string expected)
     {
         Assert.Equal(expected, profile.ToTargetString());
+    }
+
+    [Fact]
+    public void ExistingProfiles_KeepTheirNumericValues()
+    {
+        // Enum values are compiled into consumers: new profiles must be appended.
+        Assert.Equal(16, (int)BrowserProfile.Chrome146);
+        Assert.Equal(36, (int)BrowserProfile.Tor145);
     }
 
     [Fact]

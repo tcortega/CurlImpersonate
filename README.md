@@ -85,7 +85,7 @@ Supported release RID matrix:
 - `win-x64`
 - `win-arm64`
 
-The native shim targets `lexiforest/curl-impersonate` `v1.5.6`.
+The native shim targets `lexiforest/curl-impersonate` `v2.4.2`.
 
 The `linux-x64` and `linux-arm64` release binaries are linked in a
 manylinux2014 environment and require glibc 2.17 or newer, the same floor as
