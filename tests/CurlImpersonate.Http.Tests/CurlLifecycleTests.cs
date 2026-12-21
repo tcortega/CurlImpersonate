@@ -87,6 +87,18 @@ public sealed class CurlLifecycleTests
     }
 
     [Fact]
+    public unsafe void DataCallbacks_NullUserdata_ReturnErrorWithoutThrowing()
+    {
+        // Called by libcurl, an exception escaping these [UnmanagedCallersOnly] methods would unwind into
+        // native C frames, which .NET does not support. Called from managed code here, it fails the test.
+        byte data = 0;
+
+        Assert.Equal((nuint)0, InvokeDataCallback("OnWriteCallback", &data));
+        Assert.Equal((nuint)0, InvokeDataCallback("OnHeaderCallback", &data));
+        Assert.Equal((nuint)0x10000000, InvokeDataCallback("OnReadCallback", &data)); // CURL_READFUNC_ABORT
+    }
+
+    [Fact]
     public async Task Handler_DisposeCancelsInFlightSharedLoopRequest()
     {
         using var server = new DelayedResponseServer();
@@ -133,6 +145,17 @@ public sealed class CurlLifecycleTests
 
         Assert.NotNull(field);
         return Assert.IsType<CancellationTokenSource>(field.GetValue(handler));
+    }
+
+    // Calls a write/header/read callback through its native entry point, the way libcurl does.
+    private static unsafe nuint InvokeDataCallback(string name, byte* ptr)
+    {
+        var method = typeof(CurlEasyWrapper).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.NotNull(method);
+
+        var callback = (delegate* unmanaged[Cdecl]<byte*, nuint, nuint, nint, nuint>)
+            method.MethodHandle.GetFunctionPointer();
+        return callback(ptr, 1, 1, 0);
     }
 
     private sealed class DelayedResponseServer : IDisposable

@@ -395,8 +395,8 @@ internal sealed unsafe class CurlEasyWrapper : IDisposable
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static nuint OnWriteCallback(byte* ptr, nuint size, nuint nmemb, nint userdata)
     {
-        var handle = GCHandle.FromIntPtr(userdata);
-        if (!handle.IsAllocated || handle.Target is not CurlEasyWrapper wrapper)
+        // Check for zero before FromIntPtr: it throws on zero, outside the try below.
+        if (userdata == 0 || GCHandle.FromIntPtr(userdata).Target is not CurlEasyWrapper wrapper)
             return 0;
 
         try
@@ -425,8 +425,7 @@ internal sealed unsafe class CurlEasyWrapper : IDisposable
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static nuint OnHeaderCallback(byte* ptr, nuint size, nuint nmemb, nint userdata)
     {
-        var handle = GCHandle.FromIntPtr(userdata);
-        if (!handle.IsAllocated || handle.Target is not CurlEasyWrapper wrapper)
+        if (userdata == 0 || GCHandle.FromIntPtr(userdata).Target is not CurlEasyWrapper wrapper)
             return 0;
 
         try
@@ -471,8 +470,7 @@ internal sealed unsafe class CurlEasyWrapper : IDisposable
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static nuint OnReadCallback(byte* ptr, nuint size, nuint nmemb, nint userdata)
     {
-        var handle = GCHandle.FromIntPtr(userdata);
-        if (!handle.IsAllocated || handle.Target is not CurlEasyWrapper wrapper)
+        if (userdata == 0 || GCHandle.FromIntPtr(userdata).Target is not CurlEasyWrapper wrapper)
             return CurlReadFuncAbort;
 
         try
