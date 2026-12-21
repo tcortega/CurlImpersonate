@@ -10,7 +10,7 @@
         <PackageId>CurlImpersonate.Http</PackageId>
         <Title>CurlImpersonate.Http</Title>
         <Description>HttpMessageHandler implementation backed by curl-impersonate for browser TLS and HTTP fingerprint fidelity.</Description>
-        <PackageReleaseNotes>Targets CurlImpersonate native assets built from lexiforest/curl-impersonate v1.5.6.</PackageReleaseNotes>
+        <PackageReleaseNotes>Targets CurlImpersonate native assets built from lexiforest/curl-impersonate v2.4.2.</PackageReleaseNotes>
 
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <IsAotCompatible>true</IsAotCompatible>

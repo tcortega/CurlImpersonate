@@ -10,8 +10,8 @@
         <PackageId>CurlImpersonate</PackageId>
         <Title>CurlImpersonate</Title>
         <Description>Low-level .NET bindings for curl-impersonate with packaged native curl-impersonate assets.</Description>
-        <PackageReleaseNotes>Targets lexiforest/curl-impersonate v1.5.6 native assets.</PackageReleaseNotes>
-        <CurlImpersonateNativeVersion>v1.5.6</CurlImpersonateNativeVersion>
+        <PackageReleaseNotes>Targets lexiforest/curl-impersonate v2.4.2 native assets.</PackageReleaseNotes>
+        <CurlImpersonateNativeVersion>v2.4.2</CurlImpersonateNativeVersion>
         <CurlImpersonateSupportedRuntimeIdentifiers>linux-x64;linux-arm64;linux-musl-x64;linux-musl-arm64;osx-x64;osx-arm64;win-x64;win-arm64</CurlImpersonateSupportedRuntimeIdentifiers>
         <NativeBinariesPath Condition="'$(NativeBinariesPath)' == ''">$(MSBuildThisFileDirectory)..\..\</NativeBinariesPath>
         <!-- /p:NativeBinariesPath is a global property; reassigning it is ignored,

@@ -1,7 +1,7 @@
 # Third-Party Notices
 
 CurlImpersonate packages native assets built from `lexiforest/curl-impersonate`
-`v1.5.6`. The pinned release assets and SHA-256 hashes are recorded in
+`v2.4.2`. The pinned release assets and SHA-256 hashes are recorded in
 `native/native-assets.json`; packaged native file hashes are recorded in
 `runtimes/native-files.json` during the release build.
 
@@ -21,6 +21,7 @@ asset. Those components remain under their upstream licenses.
 | Zstandard | BSD-3-Clause |
 | c-ares | MIT |
 | zlib or compatible compression libraries | zlib license |
+| libidn2 (Linux assets) | GPL-2.0-or-later or LGPL-3.0-or-later; Unicode data license |
 
 Upstream project and license locations:
 
@@ -34,3 +35,4 @@ Upstream project and license locations:
 - Zstandard: https://github.com/facebook/zstd
 - c-ares: https://github.com/c-ares/c-ares
 - zlib: https://zlib.net/zlib_license.html
+- libidn2: https://gitlab.com/libidn/libidn2

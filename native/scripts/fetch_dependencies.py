@@ -353,7 +353,6 @@ def setup_vendor_from_extracted(extract_dir: Path, system: str, rid: str):
         required = [
             VENDOR_LIB / "libcurl-impersonate_imp.lib",
             VENDOR_LIB / "libcurl-impersonate.dll",
-            VENDOR_LIB / "zlib.dll",
         ]
     else:
         required = [VENDOR_LIB / "libcurl-impersonate.a"]

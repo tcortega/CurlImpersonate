@@ -37,7 +37,7 @@ public enum BrowserProfile
     Chrome142,
     /// <summary>Chrome 145</summary>
     Chrome145,
-    /// <summary>Chrome 146 (latest)</summary>
+    /// <summary>Chrome 146</summary>
     Chrome146,
     /// <summary>Chrome 99 Android</summary>
     Chrome99Android,
@@ -67,7 +67,7 @@ public enum BrowserProfile
     Safari184Ios,
     /// <summary>Safari 26.0</summary>
     Safari260,
-    /// <summary>Safari 26.0.1 (latest)</summary>
+    /// <summary>Safari 26.0.1</summary>
     Safari2601,
     /// <summary>Safari 26.0 iOS</summary>
     Safari260Ios,
@@ -78,11 +78,41 @@ public enum BrowserProfile
     Firefox135,
     /// <summary>Firefox 144</summary>
     Firefox144,
-    /// <summary>Firefox 147 (latest)</summary>
+    /// <summary>Firefox 147</summary>
     Firefox147,
 
     /// <summary>Tor Browser 145</summary>
     Tor145,
+
+    // Added with curl-impersonate v2.4.2. Appended rather than grouped above so that
+    // the numeric values of existing members, compiled into consumers, do not shift.
+
+    /// <summary>Chrome 150 (macOS)</summary>
+    Chrome150,
+    /// <summary>Chrome 151 (Windows)</summary>
+    Chrome151,
+    /// <summary>Chrome 151 (macOS)</summary>
+    Chrome151Macos,
+    /// <summary>Chrome 152 (Windows)</summary>
+    Chrome152,
+    /// <summary>Chrome 152 (macOS)</summary>
+    Chrome152Macos,
+    /// <summary>Chrome 154 (macOS, latest)</summary>
+    Chrome154,
+
+    /// <summary>Safari 27.0 (latest)</summary>
+    Safari270,
+    /// <summary>Safari 27.0 iOS</summary>
+    Safari270Ios,
+
+    /// <summary>Firefox 153</summary>
+    Firefox153,
+    /// <summary>Firefox 154</summary>
+    Firefox154,
+    /// <summary>Firefox 155</summary>
+    Firefox155,
+    /// <summary>Firefox 160 (latest)</summary>
+    Firefox160,
 }
 
 /// <summary>
@@ -132,6 +162,18 @@ public static class BrowserProfileExtensions
         BrowserProfile.Firefox144 => "firefox144",
         BrowserProfile.Firefox147 => "firefox147",
         BrowserProfile.Tor145 => "tor145",
+        BrowserProfile.Chrome150 => "chrome150",
+        BrowserProfile.Chrome151 => "chrome151",
+        BrowserProfile.Chrome151Macos => "chrome151_macos",
+        BrowserProfile.Chrome152 => "chrome152",
+        BrowserProfile.Chrome152Macos => "chrome152_macos",
+        BrowserProfile.Chrome154 => "chrome154",
+        BrowserProfile.Safari270 => "safari270",
+        BrowserProfile.Safari270Ios => "safari270_ios",
+        BrowserProfile.Firefox153 => "firefox153",
+        BrowserProfile.Firefox154 => "firefox154",
+        BrowserProfile.Firefox155 => "firefox155",
+        BrowserProfile.Firefox160 => "firefox160",
         _ => throw new ArgumentOutOfRangeException(nameof(profile), profile, "Unknown browser profile")
     };
 

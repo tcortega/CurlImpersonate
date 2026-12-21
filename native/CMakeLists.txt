@@ -34,7 +34,10 @@ else()
     if(APPLE)
         # Only export shim_* and curl_* symbols we P/Invoke
         target_link_options(curl_shim PRIVATE
-            "LINKER:-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/shim.exp")
+            "LINKER:-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/shim.exp"
+            # curl 8.23 calls pipe2() only under __builtin_available(macOS 27); older
+            # SDKs lack the symbol, so leave the weak import to be resolved at load time.
+            "LINKER:-U,_pipe2")
         target_link_libraries(curl_shim PRIVATE
             "-framework CoreFoundation"
             "-framework SystemConfiguration"
