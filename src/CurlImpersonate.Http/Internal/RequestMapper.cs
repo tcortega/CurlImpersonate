@@ -411,7 +411,9 @@ internal static class RequestMapper
 
         try
         {
-            foreach (var header in request.Headers)
+            // NonValidated keeps values as the caller set them and joins them with the header's own
+            // separator; the validated enumeration splits e.g. User-Agent into one value per product token.
+            foreach (var header in request.Headers.NonValidated)
             {
                 if (ShouldSkipHeader(header.Key, options))
                     continue;
@@ -419,15 +421,12 @@ internal static class RequestMapper
                 if (string.Equals(header.Key, "Cookie", StringComparison.OrdinalIgnoreCase))
                     hasExplicitCookieHeader = true;
 
-                foreach (var value in header.Value)
-                {
-                    slist = AppendHeader(slist, header.Key, value);
-                }
+                slist = AppendHeader(slist, header.Key, header.Value.ToString());
             }
 
             if (request.Content != null)
             {
-                foreach (var header in request.Content.Headers)
+                foreach (var header in request.Content.Headers.NonValidated)
                 {
                     if (ShouldSkipHeader(header.Key, options))
                         continue;
@@ -435,10 +434,7 @@ internal static class RequestMapper
                     if (string.Equals(header.Key, "Cookie", StringComparison.OrdinalIgnoreCase))
                         hasExplicitCookieHeader = true;
 
-                    foreach (var value in header.Value)
-                    {
-                        slist = AppendHeader(slist, header.Key, value);
-                    }
+                    slist = AppendHeader(slist, header.Key, header.Value.ToString());
                 }
             }
 

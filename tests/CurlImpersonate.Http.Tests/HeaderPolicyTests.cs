@@ -47,6 +47,30 @@ public sealed class HeaderPolicyTests
     }
 
     [Fact]
+    public async Task SendAsync_AllowUserOverride_SendsMultiValueHeadersAsSetOnOneLine()
+    {
+        const string userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
+        using var server = new LoopbackHttpServer();
+        using var handler = new CurlHandler(new CurlHandlerOptions
+        {
+            HeaderPolicy = BrowserHeaderPolicy.AllowUserOverride
+        });
+        using var client = new HttpClient(handler);
+        using var request = new HttpRequestMessage(HttpMethod.Get, server.BaseUri);
+        request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
+        request.Headers.TryAddWithoutValidation("Accept-Language", "en-US,en;q=0.9");
+
+        var requestTask = server.AcceptAndRespondAsync();
+        using (await client.SendAsync(request, TestContext.Current.CancellationToken))
+        {
+        }
+
+        var requestLines = (await requestTask).Split("\r\n");
+        Assert.Equal($"User-Agent: {userAgent}", Assert.Single(requestLines, line => line.StartsWith("User-Agent:", StringComparison.OrdinalIgnoreCase)), ignoreCase: true);
+        Assert.Equal("Accept-Language: en-US,en;q=0.9", Assert.Single(requestLines, line => line.StartsWith("Accept-Language:", StringComparison.OrdinalIgnoreCase)), ignoreCase: true);
+    }
+
+    [Fact]
     public async Task SendAsync_HeaderOrder_OrdersCustomHeaders()
     {
         using var server = new LoopbackHttpServer();
